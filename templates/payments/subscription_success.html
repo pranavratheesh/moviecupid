@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment Successful - MovieHub Pro{% endblock %}
+
+{% block content %}
+<div class="container text-center py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="success-animation">
+                <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+            </div>
+            <h1 class="mt-4 text-success">Payment Successful!</h1>
+            <p class="lead">Your MovieHub Pro subscription has been activated successfully.</p>
+            
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">Welcome to Premium!</h5>
+                    <p class="card-text">You now have access to all premium features including:</p>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success me-2"></i>Unlimited Cupid Chatbot</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Advanced Movie Filtering</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Exclusive Cinema Content</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Ad-Free Experience</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <a href="{% url 'payments:premium_features' %}" class="btn btn-success me-3">
+                    <i class="fas fa-crown me-2"></i>Explore Premium Features
+                </a>
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-home me-2"></i>Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Complete Your Payment - MovieCupid</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .payment-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .plan-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .plan-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .plan-price {
+            font-size: 32px;
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .plan-duration {
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .pay-button {
+            background: #2d8ff8;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        
+        .pay-button:hover {
+            background: #1a73e8;
+        }
+        
+        .pay-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .test-mode-notice {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .loading {
+            display: none;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .features {
+            text-align: left;
+            margin: 20px 0;
+        }
+        
+        .feature {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .feature:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="payment-container">
+        <h1>Complete Your Payment</h1>
+        
+        <div class="test-mode-notice">
+            🔒 <strong>Test Mode:</strong> Use Razorpay test credentials for payment
+        </div>
+        
+        <div class="plan-info">
+            <div class="plan-name">{{ plan.name }}</div>
+            <div class="plan-price">₹{{ plan.price }}</div>
+            <div class="plan-duration">{{ plan.duration_days }} days access</div>
+            <div class="plan-description">{{ plan.description }}</div>
+        </div>
+        
+        {% if razorpay_configured %}
+        <button id="pay-button" class="pay-button" onclick="initiatePayment()">
+            Pay ₹{{ plan.price }} Now
+        </button>
+        <div id="loading" class="loading">
+            Processing...
+        </div>
+        {% else %}
+        <div style="color: #dc3545; padding: 20px; background: #f8d7da; border-radius: 8px;">
+            Payment system is currently unavailable. Please try again later.
+        </div>
+        {% endif %}
+        
+        <div style="margin-top: 20px; font-size: 12px; color: #666;">
+            By proceeding, you agree to our Terms of Service and Privacy Policy
+        </div>
+    </div>
+
+    {% if razorpay_configured %}
+   <script>
+    function initiatePayment() {
+        const payButton = document.getElementById('pay-button');
+        const loading = document.getElementById('loading');
+        
+        payButton.disabled = true;
+        loading.style.display = 'block';
+        
+        console.log('🔄 Initiating payment for plan:', {{ plan.id }});
+        
+        // Create order and initiate payment
+        fetch("{% url 'payments:create_order' plan.id %}", {
+            method: 'GET',  // Changed from POST to GET since your view handles GET
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        })
+        .then(response => {
+            console.log('📨 Response status:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('📦 Response data:', data);
+            
+            if (data.success) {
+                const options = {
+                    key: "{{ razorpay_key_id }}",
+                    amount: data.amount,
+                    currency: data.currency,
+                    name: "MovieCupid Premium",
+                    description: "{{ plan.name }}",
+                    order_id: data.order_id,
+                    handler: function(response) {
+                        console.log('✅ Payment successful:', response);
+                        verifyPayment(response);
+                    },
+                    prefill: {
+                        name: "{{ user.get_full_name|default:user.username }}",
+                        email: "{{ user.email }}",
+                    },
+                    theme: {
+                        color: "#2d8ff8"
+                    },
+                    modal: {
+                        ondismiss: function() {
+                            // User closed the modal
+                            console.log('❌ Payment modal dismissed');
+                            payButton.disabled = false;
+                            loading.style.display = 'none';
+                        }
+                    }
+                };
+                
+                console.log('🎯 Opening Razorpay modal with options:', options);
+                const rzp = new Razorpay(options);
+                rzp.open();
+                
+            } else {
+                console.error('❌ Order creation failed:', data.error);
+                alert('Error: ' + data.error);
+                payButton.disabled = false;
+                loading.style.display = 'none';
+            }
+        })
+        .catch(error => {
+            console.error('❌ Fetch error:', error);
+            alert('An error occurred. Please try again.');
+            payButton.disabled = false;
+            loading.style.display = 'none';
+        });
+    }
+    
+    function verifyPayment(paymentData) {
+        console.log('🔄 Verifying payment:', paymentData);
+        
+        fetch("{% url 'payments:payment_verification' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                razorpay_order_id: paymentData.razorpay_order_id,
+                razorpay_payment_id: paymentData.razorpay_payment_id,
+                razorpay_signature: paymentData.razorpay_signature
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('📦 Verification response:', data);
+            if (data.success) {
+                window.location.href = "{% url 'payments:subscription_success' %}";
+            } else {
+                window.location.href = "{% url 'payments:subscription_failed' %}";
+            }
+        })
+        .catch(error => {
+            console.error('❌ Verification error:', error);
+            window.location.href = "{% url 'payments:subscription_failed' %}";
+        });
+    }
+    
+    // Auto-initiate payment on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('🚀 Payment page loaded, auto-initiating payment...');
+        initiatePayment();
+    });
+</script>
+    {% endif %}
+</body>
+</html>

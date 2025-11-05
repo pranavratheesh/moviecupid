@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}For You - MovieHub{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="section-header" data-aos="fade-up">
+        <h2 class="section-title">
+            <i class="fas fa-magic me-2"></i>Recommended For You
+        </h2>
+        <a href="{% url 'preferences' %}" class="view-all">
+            <i class="fas fa-edit me-1"></i>Edit Preferences
+        </a>
+    </div>
+
+    {% if recommended_movies %}
+    <div class="row g-4">
+        {% for movie in recommended_movies %}
+        <div class="col-xxl-2 col-xl-2 col-lg-3 col-md-4 col-sm-6 movie-col" 
+             data-aos="fade-up" 
+             data-aos-delay="{% widthratio forloop.counter0 1 50 %}">
+            <div class="movie-card" onclick="location.href='{% url 'movie_detail' movie.id %}'" style="cursor: pointer;">
+                <div class="movie-poster-container">
+                    {% if movie.poster_url %}
+                    <img src="{{ movie.poster_url }}" 
+                         alt="{{ movie.title }}" 
+                         class="movie-poster"
+                         onerror="this.src='//via.placeholder.com/500x750/2c2c2c/666666?text=No+Image'">
+                    {% else %}
+                    <div class="movie-poster d-flex align-items-center justify-content-center" 
+                         style="background: linear-gradient(135deg, #333, #555);">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-film fa-3x mb-3"></i>
+                            <p>No Image</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="movie-overlay"></div>
+                    
+                    {% if movie.language %}
+                    <div class="language-badge">
+                        {{ movie.language }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="movie-rating-badge">
+                        <i class="fas fa-star me-1"></i>{{ movie.rating|floatformat:1 }}
+                    </div>
+                </div>
+                
+                <div class="movie-info">
+                    <h3 class="movie-title">{{ movie.title }}</h3>
+                    <div class="movie-year">
+                        {{ movie.release_date|slice:":4"|default:"Coming Soon" }}
+                        {% if movie.language %}
+                        <span style="color: #666; margin-left: 5px;">• {{ movie.language }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="movie-rating">
+                        <span class="rating-star">★</span>
+                        <span>{{ movie.rating|floatformat:1 }}/10</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5" data-aos="fade-up">
+        <i class="fas fa-search fa-4x text-muted mb-4"></i>
+        <h3 class="text-muted">No recommendations found</h3>
+        <p class="text-muted mb-4">Try adjusting your preferences to get better matches</p>
+        <a href="{% url 'preferences' %}" class="btn btn-imdb">
+            <i class="fas fa-edit me-2"></i>Adjust Preferences
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

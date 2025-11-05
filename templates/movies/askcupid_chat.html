@@ -1,0 +1,400 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AskCupid - Your Movie Expert{% endblock %}
+
+{% block extra_css %}
+<style>
+    .askcupid-container {
+        min-height: 80vh;
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        padding: 2rem 0;
+    }
+
+    .askcupid-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .askcupid-title {
+        font-size: 3rem;
+        font-weight: 800;
+        background: #e0b416;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .askcupid-subtitle {
+        color: #ccc;
+        font-size: 1.2rem;
+    }
+
+    .chat-container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .chat-messages {
+        height: 500px;
+        overflow-y: auto;
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.3);
+    }
+
+    .message {
+        margin-bottom: 20px;
+        display: flex;
+        animation: fadeInUp 0.5s ease;
+    }
+
+    .user-message {
+        justify-content: flex-end;
+    }
+
+    .bot-message {
+        justify-content: flex-start;
+    }
+
+    .message-bubble {
+        max-width: 70%;
+        padding: 15px 20px;
+        border-radius: 20px;
+        position: relative;
+        word-wrap: break-word;
+    }
+
+    .user-message .message-bubble {
+        background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+        color: white;
+        border-bottom-right-radius: 5px;
+    }
+
+    .bot-message .message-bubble {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border-bottom-left-radius: 5px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .chat-input-container {
+        padding: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(0, 0, 0, 0.5);
+    }
+
+    .chat-input-group {
+        display: flex;
+        gap: 10px;
+    }
+
+    .chat-input {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 25px;
+        padding: 15px 20px;
+        color: white;
+        font-size: 1rem;
+    }
+
+    .chat-input:focus {
+        outline: none;
+        border-color: #e0b416;
+        box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2);
+    }
+
+    .send-btn {
+        background: #e0b416;
+        border: none;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .send-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+    }
+
+    .typing-indicator {
+        display: none;
+        padding: 10px 20px;
+        color: #888;
+        font-style: italic;
+        animation: pulse 1.5s infinite;
+    }
+
+    .example-questions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+        margin-top: 2rem;
+    }
+
+    .example-question {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 15px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #ccc;
+    }
+
+    .example-question:hover {
+        background: rgba(255, 107, 107, 0.1);
+        border-color: #FF6B6B;
+        transform: translateY(-2px);
+        color: white;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
+    .welcome-message {
+        text-align: center;
+        padding: 30px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        margin-bottom: 20px;
+    }
+
+    .feature-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 1rem;
+    }
+
+    .feature-item {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="askcupid-container">
+    <div class="container">
+        <!-- Header -->
+        <div class="askcupid-header">
+            <h1 class="askcupid-title">AskCupid 🏹</h1>
+            <p class="askcupid-subtitle">Your Personal Movie Expert & Matchmaker</p>
+        </div>
+
+        <!-- Welcome Message -->
+        <div class="welcome-message">
+            <h3>Hello! I'm AskCupid! 👋</h3>
+            <p>I know everything about movies! Ask me about actors, directors, plots, trivia, and more!</p>
+            
+            <div class="feature-list">
+                <div class="feature-item">
+                    <i class="fas fa-film fa-2x mb-2" style="color: #FF6B6B;"></i>
+                    <div>Movie Details</div>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-user fa-2x mb-2" style="color: #FF8E53;"></i>
+                    <div>Actors & Directors</div>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-trophy fa-2x mb-2" style="color: #FFD93D;"></i>
+                    <div>Awards & Trivia</div>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-star fa-2x mb-2" style="color: #6BCF7F;"></i>
+                    <div>Recommendations</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Container -->
+        <div class="chat-container">
+            <!-- Messages Area -->
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    <div class="message-bubble">
+                        <strong>🎬 Welcome to AskCupid!</strong><br><br>
+                        I'm your personal movie expert! I can tell you everything about:<br>
+                        • Movies & their stories 📽️<br>
+                        • Actors & directors 🎭<br>
+                        • Film trivia & facts 🏆<br>
+                        • Recommendations & reviews ⭐<br><br>
+                        What would you like to know about movies today?
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typing Indicator -->
+            <div class="typing-indicator" id="typingIndicator">
+                🎬 AskCupid is researching movies...
+            </div>
+
+            <!-- Input Area -->
+            <div class="chat-input-container">
+                <div class="chat-input-group">
+                    <input type="text" class="chat-input" id="chatInput" 
+                           placeholder="Ask about movies, actors, directors, trivia..." 
+                           autocomplete="off">
+                    <button class="send-btn" id="sendButton">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Example Questions -->
+        <div class="example-questions" id="exampleQuestions">
+            <div class="example-question" onclick="askQuestion('Who is Shah Rukh Khan and which is his best film?')">
+                "Who is Shah Rukh Khan?"
+            </div>
+            <div class="example-question" onclick="askQuestion('Tell me about the movie Inception')">
+                "Tell me about Inception"
+            </div>
+            <div class="example-question" onclick="askQuestion('Who directed The Dark Knight?')">
+                "Who directed The Dark Knight?"
+            </div>
+            <div class="example-question" onclick="askQuestion('What are the best romantic comedies?')">
+                "Best romantic comedies?"
+            </div>
+            <div class="example-question" onclick="askQuestion('Tell me about Christopher Nolan filmography')">
+                "Christopher Nolan movies"
+            </div>
+            <div class="example-question" onclick="askQuestion('What movies won Best Picture in 2020?')">
+                "2020 Best Picture winners"
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendButton = document.getElementById('sendButton');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const exampleQuestions = document.getElementById('exampleQuestions');
+
+        // Send message function
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (message) {
+                addMessage(message, 'user');
+                chatInput.value = '';
+                
+                showTyping();
+                
+                // Send to AskCupid
+                fetch('{% url "askcupid_chat" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ message: message })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    hideTyping();
+                    if (data.status === 'success') {
+                        addMessage(data.response, 'bot');
+                    } else {
+                        addMessage('🎭 Oops! I encountered an error. Please try again!', 'bot');
+                    }
+                })
+                .catch(error => {
+                    hideTyping();
+                    addMessage('🎬 Connection issue! Please check your internet.', 'bot');
+                });
+            }
+        }
+
+        // Add message to chat
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'message-bubble';
+            bubbleDiv.innerHTML = text.replace(/\n/g, '<br>');
+            
+            messageDiv.appendChild(bubbleDiv);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Typing indicators
+        function showTyping() {
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTyping() {
+            typingIndicator.style.display = 'none';
+        }
+
+        // Event listeners
+        sendButton.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Auto-focus on input
+        chatInput.focus();
+    });
+
+    // Ask question from example
+    function askQuestion(question) {
+        const chatInput = document.getElementById('chatInput');
+        chatInput.value = question;
+        
+        const sendButton = document.getElementById('sendButton');
+        sendButton.click();
+    }
+
+    // CSRF token helper
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Premium Features - MovieHub Pro{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+        padding: 100px 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('{% static "images/cinema-pattern.png" %}') repeat;
+        opacity: 0.1;
+    }
+
+    .premium-badge {
+        display: inline-block;
+        background: linear-gradient(45deg, #FFD700, #FFA500);
+        color: #000;
+        padding: 8px 20px;
+        border-radius: 25px;
+        font-weight: bold;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        background: linear-gradient(45deg, #FFD700, #FFA500);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero-subtitle {
+        font-size: 1.3rem;
+        color: #ccc;
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    .btn-premium {
+        background: linear-gradient(45deg, #FFD700, #FFA500);
+        color: #000;
+        border: none;
+        font-weight: 600;
+        padding: 12px 30px;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .btn-premium:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(255, 215, 0, 0.3);
+        color: #000;
+    }
+
+    .feature-card {
+        background: #2d2d2d;
+        border-radius: 15px;
+        padding: 2rem;
+        height: 100%;
+        transition: all 0.3s ease;
+        border: 1px solid #404040;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .feature-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .feature-card:hover::before {
+        left: 100%;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        border-color: #FFD700;
+    }
+
+    .feature-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(45deg, #FFD700, #FFA500);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        font-size: 1.8rem;
+        color: #000;
+    }
+
+    .feature-card h4 {
+        color: #FFD700;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 1rem;
+    }
+
+    .comparison-table {
+        background: #2d2d2d;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .comparison-table th {
+        background: linear-gradient(45deg, #FFD700, #FFA500);
+        color: #000;
+        font-weight: 600;
+        padding: 1.5rem;
+        border: none;
+    }
+
+    .comparison-table td {
+        padding: 1.2rem 1.5rem;
+        border-color: #404040;
+        vertical-align: middle;
+    }
+
+    .check-mark {
+        color: #28a745;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+
+    .cross-mark {
+        color: #dc3545;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+
+    .stats-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #FFD700;
+        display: block;
+    }
+
+    .stats-label {
+        color: #ccc;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .testimonial-card {
+        background: #2d2d2d;
+        border-radius: 15px;
+        padding: 2rem;
+        margin: 1rem;
+        border: 1px solid #404040;
+    }
+
+    .user-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(45deg, #FFD700, #FFA500);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: #000;
+    }
+
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.1rem;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-content text-center">
+            <div class="premium-badge mb-3">PREMIUM EXCLUSIVE</div>
+            <h1 class="hero-title">Unlock the Ultimate Movie Experience</h1>
+            <p class="hero-subtitle">
+                Go beyond basic streaming with MovieHub Premium. Advanced features, exclusive content, and personalized experiences await.
+            </p>
+            <div class="mt-4">
+                <a href="{% url 'payments:premium_plans' %}" class="btn btn-premium btn-lg me-3">
+                    <i class="fas fa-crown me-2"></i>Get Premium Now
+                </a>
+                <a href="#features" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-star me-2"></i>Explore Features
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-4" style="background: #2d2d2d;">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 col-6 mb-3">
+                <span class="stats-number">10K+</span>
+                <div class="stats-label">Premium Members</div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <span class="stats-number">99%</span>
+                <div class="stats-label">Satisfaction Rate</div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <span class="stats-number">24/7</span>
+                <div class="stats-label">Priority Support</div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <span class="stats-number">500+</span>
+                <div class="stats-label">Exclusive Contents</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Premium Features Grid -->
+<section id="features" class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Exclusive Premium Features</h2>
+            <p class="text-muted">Discover what makes MovieHub Premium special</p>
+        </div>
+
+        <div class="row">
+            <!-- Feature 1: Advanced Filtering -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-filter"></i>
+                    </div>
+                    <h4>Advanced Movie Filtering</h4>
+                    <p class="text-muted">
+                        Go beyond basic genre filters with our premium filtering system:
+                    </p>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">✓ <strong>Mood-based filtering</strong> - Find movies by emotional tone</li>
+                        <li class="mb-2">✓ <strong>Actor chemistry analysis</strong> - Discover films with great cast dynamics</li>
+                        <li class="mb-2">✓ <strong>Director style matching</strong> - Find similar directorial approaches</li>
+                        <li class="mb-2">✓ <strong>Cinematography filters</strong> - Search by visual style and camera work</li>
+                        <li class="mb-2">✓ <strong>Soundtrack preferences</strong> - Filter by music genre and composers</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Feature 2: Exclusive Cinema Buzz -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-newspaper"></i>
+                    </div>
+                    <h4>Exclusive Cinema Buzz</h4>
+                    <p class="text-muted">
+                        Get insider access to the world of cinema:
+                    </p>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">✓ <strong>Early trailer releases</strong> - Watch trailers before public release</li>
+                        <li class="mb-2">✓ <strong>Behind-the-scenes content</strong> - Exclusive making-of documentaries</li>
+                        <li class="mb-2">✓ <strong>Industry news</strong> - Breaking news from Hollywood and beyond</li>
+                        <li class="mb-2">✓ <strong>Director interviews</strong> - Exclusive conversations with filmmakers</li>
+                        <li class="mb-2">✓ <strong>Film festival coverage</strong> - Cannes, Sundance, and more</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Feature 3: Unlimited Cupid Chatbot -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h4>Unlimited Cupid Chatbot</h4>
+                    <p class="text-muted">
+                        Your personal movie matchmaking assistant:
+                    </p>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">✓ <strong>Unlimited conversations</strong> - No usage limits</li>
+                        <li class="mb-2">✓ <strong>Advanced AI matching</strong> - Deep learning recommendations</li>
+                        <li class="mb-2">✓ <strong>Mood detection</strong> - Suggests movies based on your current mood</li>
+                        <li class="mb-2">✓ <strong>Watch party planning</strong> - Helps organize movie nights with friends</li>
+                        <li class="mb-2">✓ <strong>Personalized trivia</strong> - Fun facts about your favorite movies</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 text-center" style="background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);">
+    <div class="container">
+        <h2 class="mb-3" style="color: #FFD700;">Ready to Upgrade Your Movie Experience?</h2>
+        <p class="text-muted mb-4">Join thousands of satisfied Premium members today. Cancel anytime.</p>
+        <div class="mb-4">
+            <a href="{% url 'payments:premium_plans' %}" class="btn btn-premium btn-lg me-3">
+                <i class="fas fa-crown me-2"></i>View Pricing Plans
+            </a>
+            <a href="{% url 'home' %}" class="btn btn-outline-light btn-lg">
+                <i class="fas fa-home me-2"></i>Back to Home
+            </a>
+        </div>
+        <small class="text-muted">30-day money-back guarantee • No long-term commitment • Cancel anytime</small>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,429 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Premium Plans - MovieHub Pro{% endblock %}
+
+{% block extra_css %}
+<style>
+    .pricing-section {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        padding: 80px 0;
+    }
+
+    .plan-card {
+        background: #2d2d2d;
+        border-radius: 15px;
+        padding: 2.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 2px solid #404040;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .plan-card.featured {
+        border-color: #FFD700;
+        transform: scale(1.05);
+        box-shadow: 0 15px 35px rgba(255, 215, 0, 0.2);
+    }
+
+    .plan-card.featured::before {
+        content: 'MOST POPULAR';
+        position: absolute;
+        top: 20px;
+        right: -30px;
+        background: #FFD700;
+        color: #000;
+        padding: 5px 30px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        transform: rotate(45deg);
+    }
+
+    .plan-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .plan-card.featured:hover {
+        transform: scale(1.05) translateY(-10px);
+    }
+
+    .plan-name {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #FFD700;
+        margin-bottom: 1rem;
+    }
+
+    .plan-price {
+        font-size: 3rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 0.5rem;
+    }
+
+    .plan-currency {
+        font-size: 1.5rem;
+        color: #ccc;
+        vertical-align: super;
+    }
+
+    .plan-duration {
+        color: #ccc;
+        margin-bottom: 2rem;
+    }
+
+    .plan-features {
+        list-style: none;
+        padding: 0;
+        margin: 2rem 0;
+    }
+
+    .plan-features li {
+        padding: 0.5rem 0;
+        color: #ccc;
+        border-bottom: 1px solid #404040;
+    }
+
+    .plan-features li:last-child {
+        border-bottom: none;
+    }
+
+    .plan-features li strong {
+        color: #fff;
+    }
+
+    .btn-subscribe {
+        background: linear-gradient(45deg, #FFD700, #FFA500);
+        color: #000;
+        border: none;
+        font-weight: 600;
+        padding: 12px 30px;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        width: 100%;
+        font-size: 1.1rem;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-subscribe:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(255, 215, 0, 0.3);
+        color: #000;
+    }
+
+    .btn-subscribe:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-subscribe.loading {
+        position: relative;
+        color: transparent;
+    }
+
+    .btn-subscribe.loading::after {
+        content: '';
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        top: 50%;
+        left: 50%;
+        margin-left: -10px;
+        margin-top: -10px;
+        border: 2px solid #ffffff;
+        border-radius: 50%;
+        border-top-color: transparent;
+        animation: spin 1s ease-in-out infinite;
+    }
+
+    .current-plan-badge {
+        background: #28a745;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .test-mode-banner {
+        background: #ffc107;
+        color: #000;
+        padding: 10px;
+        text-align: center;
+        font-weight: 600;
+        margin-bottom: 2rem;
+        border-radius: 5px;
+    }
+
+    .feature-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(45deg, #FFD700, #FFA500);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 1.2rem;
+        color: #000;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .subscription-info {
+        background: #2d2d2d;
+        border-radius: 10px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border-left: 4px solid #FFD700;
+    }
+
+    .payment-disabled {
+        background: #6c757d !important;
+        cursor: not-allowed;
+    }
+
+    .payment-disabled:hover {
+        transform: none !important;
+        box-shadow: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% if not razorpay_configured %}
+<div class="alert alert-danger">
+    <h4><i class="fas fa-exclamation-triangle"></i> Payment System Unavailable</h4>
+    <p>We're currently experiencing issues with our payment system. Please try again later or contact support.</p>
+</div>
+{% endif %}
+
+<!-- Pricing Section -->
+<section class="pricing-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h1 class="hero-title">Choose Your Premium Plan</h1>
+            <p class="text-muted">Select the plan that best fits your movie experience needs</p>
+            
+            <!-- Test Mode Banner -->
+            <div class="test-mode-banner">
+                <i class="fas fa-vial me-2"></i>TEST MODE ACTIVE - Use Razorpay test credentials for payment
+            </div>
+        </div>
+
+        <!-- Current Subscription Info -->
+        {% if current_subscription and current_subscription.is_active %}
+        <div class="subscription-info">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h4 class="text-warning">
+                        <i class="fas fa-crown me-2"></i>You have an active subscription
+                    </h4>
+                    <p class="mb-1">
+                        <strong>Plan:</strong> {{ current_subscription.plan.name }}
+                    </p>
+                    <p class="mb-1">
+                        <strong>Valid until:</strong> {{ current_subscription.end_date|date:"F d, Y" }}
+                    </p>
+                    <p class="mb-0">
+                        <strong>Status:</strong> 
+                        <span class="badge bg-success">{{ current_subscription.payment_status|title }}</span>
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{% url 'payments:premium_features' %}" class="btn btn-outline-warning me-2">
+                        <i class="fas fa-star me-1"></i>Premium Dashboard
+                    </a>
+                    <a href="{% url 'payments:payment_history' %}" class="btn btn-outline-light">
+                        <i class="fas fa-history me-1"></i>Payment History
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Pricing Plans -->
+        <div class="row justify-content-center">
+            {% for plan in plans %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="plan-card {% if forloop.counter == 2 %}featured{% endif %}">
+                    <div class="plan-name">{{ plan.name }}</div>
+                    
+                    <div class="plan-price">
+                        <span class="plan-currency">₹</span>{{ plan.price }}
+                    </div>
+                    
+                    <div class="plan-duration">
+                        {{ plan.duration_days }} days access
+                    </div>
+
+                    <ul class="plan-features">
+                        <li>
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Advanced Movie Filtering</strong>
+                        </li>
+                        <li>
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Exclusive Cinema Buzz</strong>
+                        </li>
+                        <li>
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Unlimited Cupid Chatbot</strong>
+                        </li>
+                        <li>
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Smart Recommendations</strong>
+                        </li>
+                        <li>
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Complete Ad-Free Experience</strong>
+                        </li>
+                        <li>
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Premium-Only Content</strong>
+                        </li>
+                        {% if plan.name == "Annual Pro" %}
+                        <li>
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>5 User Profiles</strong>
+                        </li>
+                        <li>
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Priority 24/7 Support</strong>
+                        </li>
+                        {% endif %}
+                    </ul>
+
+                    {% if current_subscription and current_subscription.is_active and current_subscription.plan.id == plan.id %}
+                    <div class="current-plan-badge">
+                        <i class="fas fa-check me-1"></i>Current Plan
+                    </div>
+                    {% else %}
+                        {% if razorpay_configured %}
+                        <a href="{% url 'payments:razorpay_payment' plan.id %}" 
+                           class="btn btn-subscribe" 
+                           id="subscribe-btn-{{ plan.id }}"
+                           onclick="handleSubscribeClick(this, {{ plan.id }})">
+                            <i class="fas fa-crown me-2"></i>Subscribe Now
+                        </a>
+                        {% else %}
+                        <button class="btn btn-subscribe payment-disabled" disabled>
+                            <i class="fas fa-exclamation-triangle me-2"></i>Payment Unavailable
+                        </button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <div class="alert alert-warning">
+                    <h4>No plans available at the moment</h4>
+                    <p>Please check back later for our premium plans.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Test Payment Instructions -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-info-circle me-2"></i>Test Payment Instructions</h5>
+                    <p class="mb-2">Use the following test credentials for payment:</p>
+                    <ul class="mb-1">
+                        <li><strong>Card Number:</strong> 4111 1111 1111 1111</li>
+                        <li><strong>Expiry Date:</strong> Any future date (e.g., 12/2025)</li>
+                        <li><strong>CVV:</strong> Any 3 digits (e.g., 123)</li>
+                        <li><strong>Name:</strong> Any name</li>
+                        <li><strong>OTP:</strong> 123456 (for any OTP prompt)</li>
+                    </ul>
+                    <small class="text-muted">This is a test environment. No real money will be charged.</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Overview -->
+        <div class="row mt-5">
+            <div class="col-12 text-center mb-4">
+                <h3>All Premium Plans Include</h3>
+            </div>
+            <div class="col-md-3 col-6 text-center mb-4">
+                <div class="feature-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h6>Unlimited AI Chatbot</h6>
+                <small class="text-muted">24/7 movie recommendations</small>
+            </div>
+            <div class="col-md-3 col-6 text-center mb-4">
+                <div class="feature-icon">
+                    <i class="fas fa-filter"></i>
+                </div>
+                <h6>Advanced Filters</h6>
+                <small class="text-muted">Mood, director, style-based</small>
+            </div>
+            <div class="col-md-3 col-6 text-center mb-4">
+                <div class="feature-icon">
+                    <i class="fas fa-newspaper"></i>
+                </div>
+                <h6>Exclusive Content</h6>
+                <small class="text-muted">Behind-the-scenes access</small>
+            </div>
+            <div class="col-md-3 col-6 text-center mb-4">
+                <div class="feature-icon">
+                    <i class="fas fa-ad"></i>
+                </div>
+                <h6>Ad-Free Experience</h6>
+                <small class="text-muted">No interruptions</small>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Function to handle subscribe button click with loading state
+    function handleSubscribeClick(button, planId) {
+        // Add loading class to show spinner
+        button.classList.add('loading');
+        button.innerHTML = 'Processing...';
+        
+        // The page will redirect automatically via the href
+        // This just adds visual feedback
+        
+        // Optional: You can add a small delay for better UX
+        setTimeout(() => {
+            // Remove loading state if still on same page (shouldn't happen normally)
+            button.classList.remove('loading');
+            button.innerHTML = '<i class="fas fa-crown me-2"></i>Subscribe Now';
+        }, 3000);
+    }
+
+    // Add click handlers to all subscribe buttons
+    document.addEventListener('DOMContentLoaded', function() {
+        const subscribeButtons = document.querySelectorAll('.btn-subscribe[href*="razorpay_payment"]');
+        
+        subscribeButtons.forEach(button => {
+            // Extract plan ID from button ID
+            const buttonId = button.id;
+            if (buttonId) {
+                const planId = buttonId.split('-')[2];
+                // Set the onclick handler
+                button.onclick = function(e) {
+                    handleSubscribeClick(this, planId);
+                };
+            }
+        });
+
+        console.log('Premium plans page loaded successfully');
+        console.log('Test Mode: Use card 4111 1111 1111 1111 for testing');
+    });
+</script>
+{% endblock %}

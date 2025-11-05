@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+
+{% block title %}Movie Buzz - MovieCupid{% endblock %}
+
+{% block content %}
+<div class="buzz-page">
+    <div class="container mt-4">
+        <!-- Header -->
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h1 class="display-4 fw-bold text-warning">
+                    <i class="fas fa-fire me-3"></i>Movie Buzz
+                </h1>
+                <p class="lead text-light">Discover what's trending right now</p>
+                
+                <!-- Stats -->
+                <div class="buzz-stats">
+                    <span class="badge bg-warning text-dark fs-6 p-3">
+                        <i class="fas fa-film me-2"></i>{{ total_movies }} Trending Movies
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Debug Info (remove this after it works) -->
+        <div class="alert alert-dark mb-4">
+            <strong>Debug Info:</strong><br>
+            Trending Today: {{ trending_today|length }} movies<br>
+            Trending Week: {{ trending_week|length }} movies<br>
+            Total: {{ total_movies }} movies
+        </div>
+
+        <!-- Trending Today -->
+        {% if trending_today %}
+        <div class="buzz-section mb-5">
+            <div class="d-flex align-items-center mb-4">
+                <i class="fas fa-bolt fa-2x text-warning me-3"></i>
+                <h2 class="text-light mb-0">Trending Today</h2>
+                <span class="badge bg-danger ms-3">Live</span>
+            </div>
+            
+            <div class="row g-4">
+                {% for movie in trending_today %}
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="movie-card" onclick="location.href='{% url 'movie_detail' movie.id %}'">
+                        <div class="movie-poster-container">
+                            {% if movie.poster_path %}
+                            <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" 
+                                 alt="{{ movie.title }}"
+                                 class="movie-poster"
+                                 loading="lazy"
+                                 onerror="this.src='//via.placeholder.com/500x750/2c2c2c/666666?text=No+Image'">
+                            {% else %}
+                            <div class="movie-poster no-poster d-flex align-items-center justify-content-center">
+                                <i class="fas fa-film fa-3x text-muted"></i>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="movie-overlay">
+                                <i class="fas fa-play-circle fa-2x"></i>
+                            </div>
+                            
+                            <div class="movie-rating">
+                                <i class="fas fa-star me-1"></i>{{ movie.vote_average|floatformat:1 }}
+                            </div>
+                            
+                            <div class="trending-badge">Today</div>
+                        </div>
+                        
+                        <div class="movie-info p-3">
+                            <h5 class="movie-title">{{ movie.title }}</h5>
+                            <div class="movie-meta">
+                                <span class="year">{{ movie.release_date|slice:":4"|default:"Coming Soon" }}</span>
+                                <span class="votes">{{ movie.vote_count }} votes</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Trending Week -->
+        {% if trending_week %}
+        <div class="buzz-section">
+            <div class="d-flex align-items-center mb-4">
+                <i class="fas fa-chart-line fa-2x text-warning me-3"></i>
+                <h2 class="text-light mb-0">Trending This Week</h2>
+            </div>
+            
+            <div class="row g-4">
+                {% for movie in trending_week %}
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="movie-card" onclick="location.href='{% url 'movie_detail' movie.id %}'">
+                        <div class="movie-poster-container">
+                            {% if movie.poster_path %}
+                            <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" 
+                                 alt="{{ movie.title }}"
+                                 class="movie-poster"
+                                 loading="lazy"
+                                 onerror="this.src='//via.placeholder.com/500x750/2c2c2c/666666?text=No+Image'">
+                            {% else %}
+                            <div class="movie-poster no-poster d-flex align-items-center justify-content-center">
+                                <i class="fas fa-film fa-3x text-muted"></i>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="movie-overlay">
+                                <i class="fas fa-play-circle fa-2x"></i>
+                            </div>
+                            
+                            <div class="movie-rating">
+                                <i class="fas fa-star me-1"></i>{{ movie.vote_average|floatformat:1 }}
+                            </div>
+                            
+                            <div class="trending-badge">Week</div>
+                        </div>
+                        
+                        <div class="movie-info p-3">
+                            <h5 class="movie-title">{{ movie.title }}</h5>
+                            <div class="movie-meta">
+                                <span class="year">{{ movie.release_date|slice:":4"|default:"Coming Soon" }}</span>
+                                <span class="votes">{{ movie.vote_count }} votes</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if not trending_today and not trending_week %}
+        <div class="text-center py-5">
+            <i class="fas fa-exclamation-triangle fa-4x text-warning mb-4"></i>
+            <h3 class="text-light">No trending movies found</h3>
+            <p class="text-muted">Please check your TMDB API configuration.</p>
+            <a href="{% url 'home' %}" class="btn btn-warning mt-3">
+                <i class="fas fa-home me-2"></i>Back to Home
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.buzz-section {
+    padding: 2rem 0;
+}
+
+.movie-card {
+    background: #1a1a1a;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    border: 1px solid #333;
+    cursor: pointer;
+    height: 100%;
+}
+
+.movie-card:hover {
+    transform: translateY(-5px);
+    border-color: #ffc107;
+    box-shadow: 0 10px 25px rgba(255, 193, 7, 0.2);
+}
+
+.movie-poster-container {
+    position: relative;
+    overflow: hidden;
+}
+
+.movie-poster {
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.movie-card:hover .movie-poster {
+    transform: scale(1.05);
+}
+
+.movie-poster.no-poster {
+    background: linear-gradient(135deg, #333, #555);
+    height: 300px;
+}
+
+.movie-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    color: #ffc107;
+}
+
+.movie-card:hover .movie-overlay {
+    opacity: 1;
+}
+
+.movie-rating {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #ffc107;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.trending-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #ff6b6b;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.movie-info {
+    padding: 1rem;
+}
+
+.movie-title {
+    color: white;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.movie-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #888;
+}
+</style>
+{% endblock %}

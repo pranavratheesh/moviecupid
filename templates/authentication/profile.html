@@ -1,0 +1,538 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - MovieHub{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-header {
+        background: linear-gradient(135deg, var(--imdb-card-bg), var(--imdb-gray));
+        border-radius: 15px;
+        padding: 40px;
+        margin-bottom: 30px;
+        border: 1px solid #333;
+    }
+    
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--imdb-yellow), #ffd700);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: black;
+        margin: 0 auto 20px;
+        border: 4px solid #333;
+    }
+    
+    .stats-card {
+        background: var(--imdb-card-bg);
+        border-radius: 15px;
+        padding: 25px;
+        border: 1px solid #333;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .stats-card:hover {
+        border-color: var(--imdb-yellow);
+        transform: translateY(-5px);
+    }
+    
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: rgba(245, 197, 24, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--imdb-yellow);
+        font-size: 1.5rem;
+        margin-bottom: 15px;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--imdb-yellow);
+        margin-bottom: 5px;
+    }
+    
+    .watchlist-card {
+        background: var(--imdb-card-bg);
+        border-radius: 15px;
+        overflow: hidden;
+        border: 1px solid #333;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .watchlist-card:hover {
+        border-color: var(--imdb-yellow);
+        transform: translateY(-5px);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+    
+    .badge-premium {
+        background: linear-gradient(135deg, #ffd700, #ff6b00);
+        color: black;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+    }
+    
+    .tab-content {
+        background: var(--imdb-card-bg);
+        border-radius: 0 0 15px 15px;
+        border: 1px solid #333;
+        border-top: none;
+        padding: 30px;
+    }
+    
+    .nav-tabs .nav-link {
+        background: var(--imdb-dark);
+        border: 1px solid #333;
+        color: #ccc;
+        padding: 15px 25px;
+        border-radius: 10px 10px 0 0;
+        margin-right: 5px;
+        font-weight: 500;
+    }
+    
+    .nav-tabs .nav-link.active {
+        background: var(--imdb-card-bg);
+        border-bottom: 1px solid var(--imdb-card-bg);
+        color: var(--imdb-yellow);
+    }
+    
+    .activity-item {
+        padding: 15px 0;
+        border-bottom: 1px solid #333;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+    
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: rgba(245, 197, 24, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--imdb-yellow);
+    }
+    
+    .edit-profile-btn {
+        background: transparent;
+        border: 2px solid var(--imdb-yellow);
+        color: var(--imdb-yellow);
+        padding: 8px 20px;
+        border-radius: 25px;
+        transition: all 0.3s ease;
+    }
+    
+    .edit-profile-btn:hover {
+        background: var(--imdb-yellow);
+        color: black;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Profile Header -->
+    <div class="profile-header" data-aos="fade-up">
+        <div class="row align-items-center">
+            <div class="col-md-3 text-center">
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h1 class="display-5 fw-bold mb-2">
+                    {{ user.username }}
+                    {% if user.is_superuser %}
+                    <span class="badge-premium ms-2">PREMIUM</span>
+                    {% endif %}
+                </h1>
+                <p class="text-muted mb-3">
+                    <i class="fas fa-envelope me-2"></i>{{ user.email }}
+                </p>
+                <p class="mb-0">
+                    Member since {{ user.date_joined|date:"F Y" }}
+                </p>
+            </div>
+            <div class="col-md-3 text-end">
+                <button class="btn edit-profile-btn" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                    <i class="fas fa-edit me-2"></i>Edit Profile
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3" data-aos="fade-up" data-aos-delay="100">
+            <div class="stats-card">
+                <div class="stat-icon">
+                    <i class="fas fa-bookmark"></i>
+                </div>
+                <div class="stat-number">
+                    {{ watchlist_count|default:"0" }}
+                </div>
+                <p class="text-muted mb-0">Movies in Watchlist</p>
+            </div>
+        </div>
+        <div class="col-md-3" data-aos="fade-up" data-aos-delay="200">
+            <div class="stats-card">
+                <div class="stat-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="stat-number">
+                    {{ ratings_count|default:"0" }}
+                </div>
+                <p class="text-muted mb-0">Movies Rated</p>
+            </div>
+        </div>
+        <div class="col-md-3" data-aos="fade-up" data-aos-delay="300">
+            <div class="stats-card">
+                <div class="stat-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <div class="stat-number">
+                    {{ watched_count|default:"0" }}
+                </div>
+                <p class="text-muted mb-0">Movies Watched</p>
+            </div>
+        </div>
+        <div class="col-md-3" data-aos="fade-up" data-aos-delay="400">
+            <div class="stats-card">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar"></i>
+                </div>
+                <div class="stat-number">
+                    {{ days_member }}
+                </div>
+                <p class="text-muted mb-0">Days as Member</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs Section -->
+    <ul class="nav nav-tabs" id="profileTabs" role="tablist" data-aos="fade-up">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="watchlist-tab" data-bs-toggle="tab" data-bs-target="#watchlist" type="button" role="tab">
+                <i class="fas fa-bookmark me-2"></i>My Watchlist
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="activity-tab" data-bs-toggle="tab" data-bs-target="#activity" type="button" role="tab">
+                <i class="fas fa-history me-2"></i>Recent Activity
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="settings-tab" data-bs-toggle="tab" data-bs-target="#settings" type="button" role="tab">
+                <i class="fas fa-cog me-2"></i>Settings
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="profileTabsContent" data-aos="fade-up" data-aos-delay="100">
+        <!-- Watchlist Tab -->
+        <div class="tab-pane fade show active" id="watchlist" role="tabpanel">
+            {% if watchlist_movies %}
+            <div class="row g-4">
+                {% for movie in watchlist_movies %}
+                <div class="col-xxl-2 col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                    <div class="watchlist-card">
+                        <div class="movie-poster-container">
+                            {% if movie.poster_url %}
+                            <img src="{{ movie.poster_url }}" 
+                                 alt="{{ movie.title }}" 
+                                 class="movie-poster"
+                                 onclick="location.href='{% url 'movie_detail' movie.id %}'"
+                                 style="cursor: pointer;"
+                                 onerror="this.src='//via.placeholder.com/500x750/2c2c2c/666666?text=No+Image'">
+                            {% else %}
+                            <div class="movie-poster d-flex align-items-center justify-content-center" 
+                                 style="background: linear-gradient(135deg, #333, #555); cursor: pointer;"
+                                 onclick="location.href='{% url 'movie_detail' movie.id %}'">
+                                <div class="text-center text-muted">
+                                    <i class="fas fa-film fa-3x mb-3"></i>
+                                    <p>No Image</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="movie-overlay"></div>
+                            <div class="movie-rating-badge">
+                                <i class="fas fa-star me-1"></i>{{ movie.rating|floatformat:1 }}
+                            </div>
+                            
+                            <div class="movie-actions">
+                                <form method="post" action="{% url 'watchlist_remove' movie.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="action-btn" onclick="event.stopPropagation();">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                <button class="action-btn" onclick="event.stopPropagation(); shareMovie({{ movie.id }})">
+                                    <i class="fas fa-share-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="movie-info">
+                            <h3 class="movie-title" title="{{ movie.title }}">{{ movie.title }}</h3>
+                            <div class="movie-year">{{ movie.release_date|slice:":4"|default:"Coming Soon" }}</div>
+                            <div class="movie-rating">
+                                <span class="rating-star">★</span>
+                                <span>{{ movie.rating|floatformat:1 }}/10</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-bookmark"></i>
+                <h4 class="text-muted mb-3">Your watchlist is empty</h4>
+                <p class="text-muted mb-4">Start building your watchlist by exploring movies and clicking the bookmark icon.</p>
+                <a href="{% url 'home' %}" class="btn btn-imdb">
+                    <i class="fas fa-film me-2"></i>Explore Movies
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Activity Tab -->
+        <div class="tab-pane fade" id="activity" role="tabpanel">
+            {% if recent_activity %}
+            <div class="activity-list">
+                {% for activity in recent_activity %}
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-{{ activity.icon }}"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">{{ activity.title }}</h6>
+                        <p class="text-muted mb-0 small">{{ activity.description }}</p>
+                    </div>
+                    <div class="text-muted small">
+                        {{ activity.timestamp|timesince }} ago
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-history"></i>
+                <h4 class="text-muted mb-3">No recent activity</h4>
+                <p class="text-muted">Your activity will appear here as you interact with MovieHub.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Settings Tab -->
+        <div class="tab-pane fade" id="settings" role="tabpanel">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="mb-4">Account Settings</h5>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Email Notifications</label>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="notifications" checked>
+                            <label class="form-check-label" for="notifications">
+                                Receive email updates about new features
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Privacy Settings</label>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="privacy" checked>
+                            <label class="form-check-label" for="privacy">
+                                Make my watchlist public
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Theme</label>
+                        <select class="form-select bg-dark text-light">
+                            <option selected>Dark Theme</option>
+                            <option>Light Theme</option>
+                            <option>Auto</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <h5 class="mb-4">Danger Zone</h5>
+                    
+                    <div class="card border-danger bg-dark">
+                        <div class="card-body">
+                            <h6 class="card-title text-danger">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Delete Account
+                            </h6>
+                            <p class="card-text text-muted small">
+                                Once you delete your account, there is no going back. Please be certain.
+                            </p>
+                            <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
+                                Delete Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border-0">
+            <div class="modal-header border-0">
+                <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control bg-dark text-light" id="username" value="{{ user.username }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control bg-dark text-light" id="email" value="{{ user.email }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="bio" class="form-label">Bio</label>
+                        <textarea class="form-control bg-dark text-light" id="bio" rows="3" placeholder="Tell us about yourself..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-imdb">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Account Modal -->
+<div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border-danger">
+            <div class="modal-header border-danger">
+                <h5 class="modal-title text-danger" id="deleteAccountModalLabel">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Delete Account
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-light">Are you sure you want to delete your account? This action cannot be undone.</p>
+                <p class="text-muted small">All your data, including watchlists and ratings, will be permanently deleted.</p>
+                <div class="form-check mt-3">
+                    <input class="form-check-input" type="checkbox" id="confirmDelete">
+                    <label class="form-check-label text-light" for="confirmDelete">
+                        I understand that this action is irreversible
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer border-danger">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" disabled id="deleteAccountBtn">
+                    Delete My Account
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Delete account confirmation
+        const confirmCheckbox = document.getElementById('confirmDelete');
+        const deleteBtn = document.getElementById('deleteAccountBtn');
+        
+        if (confirmCheckbox && deleteBtn) {
+            confirmCheckbox.addEventListener('change', function() {
+                deleteBtn.disabled = !this.checked;
+            });
+        }
+        
+        // Tab persistence
+        const profileTabs = document.querySelectorAll('button[data-bs-toggle="tab"]');
+        profileTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                localStorage.setItem('activeProfileTab', this.id);
+            });
+        });
+        
+        // Restore active tab
+        const activeTabId = localStorage.getItem('activeProfileTab');
+        if (activeTabId) {
+            const activeTab = document.getElementById(activeTabId);
+            if (activeTab) {
+                new bootstrap.Tab(activeTab).show();
+            }
+        }
+        
+        // Enhanced movie card interactions for watchlist
+        const watchlistCards = document.querySelectorAll('.watchlist-card');
+        watchlistCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-8px) scale(1.02)';
+                this.style.boxShadow = '0 15px 30px rgba(245, 197, 24, 0.15)';
+                this.style.borderColor = 'var(--imdb-yellow)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+                this.style.boxShadow = 'none';
+                this.style.borderColor = '#333';
+            });
+        });
+    });
+    
+    function shareMovie(movieId) {
+        if (navigator.share) {
+            navigator.share({
+                title: 'Check out this movie on MovieHub!',
+                url: window.location.origin + '/movie/' + movieId + '/'
+            });
+        } else {
+            alert('Sharing movie ' + movieId);
+        }
+    }
+</script>
+{% endblock %}

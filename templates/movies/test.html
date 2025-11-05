@@ -1,0 +1,145 @@
+<!-- AskCupid Chatbot Widget -->
+<div id="askcupid-widget" class="chatbot-widget">
+    <div class="chatbot-header" style="background: linear-gradient(45deg, #FF6B6B, #FF8E53);">
+        <h6 class="mb-0 text-white">
+            <i class="fas fa-film me-2"></i>AskCupid
+            <small class="d-block" style="font-size: 0.7rem; opacity: 0.8;">Your Movie Matchmaker 🎬</small>
+        </h6>
+        <button id="askcupid-toggle" class="btn btn-sm btn-outline-light">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    
+    <div id="askcupid-messages" class="chatbot-messages">
+        <div class="chat-message bot-message">
+            <div class="message-content">
+                <strong>🎬 Hello! I'm AskCupid!</strong><br><br>
+                I'm your personal movie expert! I can tell you about:<br>
+                • Movies & their stories<br>
+                • Actors & directors<br>
+                • Film trivia & facts<br>
+                • Recommendations<br><br>
+                <em>Try asking: "Who is Shah Rukh Khan?" or "Tell me about Inception"</em>
+            </div>
+        </div>
+    </div>
+    
+    <div class="chatbot-input">
+        <input type="text" id="askcupid-input" class="form-control" placeholder="Ask about movies, actors, directors...">
+        <button id="askcupid-send" class="btn" style="background: #FF6B6B; color: white;">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+</div>
+
+<!-- AskCupid Launcher -->
+<button id="askcupid-launcher" class="chatbot-launcher" style="background: linear-gradient(45deg, #FF6B6B, #FF8E53);">
+    <i class="fas fa-film"></i>
+</button>
+
+<script>
+// AskCupid JavaScript
+document.addEventListener('DOMContentLoaded', function() {
+    const askcupidWidget = document.getElementById('askcupid-widget');
+    const askcupidToggle = document.getElementById('askcupid-toggle');
+    const askcupidLauncher = document.getElementById('askcupid-launcher');
+    const askcupidMessages = document.getElementById('askcupid-messages');
+    const askcupidInput = document.getElementById('askcupid-input');
+    const askcupidSend = document.getElementById('askcupid-send');
+    
+    // Toggle chatbot
+    askcupidLauncher.addEventListener('click', function() {
+        askcupidWidget.classList.add('active');
+        askcupidInput.focus();
+    });
+    
+    askcupidToggle.addEventListener('click', function() {
+        askcupidWidget.classList.remove('active');
+    });
+    
+    // Send message to AskCupid
+    function sendToAskCupid() {
+        const message = askcupidInput.value.trim();
+        if (message) {
+            addMessage(message, 'user');
+            askcupidInput.value = '';
+            
+            showTypingIndicator();
+            
+            fetch('/askcupid/chat/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ message: message })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideTypingIndicator();
+                if (data.status === 'success') {
+                    addMessage(data.response, 'bot');
+                } else {
+                    addMessage('🎭 Oops! I\'m having trouble. Please try again!', 'bot');
+                }
+            })
+            .catch(error => {
+                hideTypingIndicator();
+                addMessage('🎬 Connection issue! Please check your internet.', 'bot');
+            });
+        }
+    }
+    
+    askcupidSend.addEventListener('click', sendToAskCupid);
+    askcupidInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            sendToAskCupid();
+        }
+    });
+    
+    function addMessage(text, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `chat-message ${sender}-message`;
+        
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'message-content';
+        contentDiv.innerHTML = text.replace(/\n/g, '<br>');
+        
+        messageDiv.appendChild(contentDiv);
+        askcupidMessages.appendChild(messageDiv);
+        askcupidMessages.scrollTop = askcupidMessages.scrollHeight;
+    }
+    
+    function showTypingIndicator() {
+        const typingDiv = document.createElement('div');
+        typingDiv.id = 'typing-indicator';
+        typingDiv.className = 'typing-indicator';
+        typingDiv.innerHTML = '🎬 AskCupid is researching movies...';
+        askcupidMessages.appendChild(typingDiv);
+        askcupidMessages.scrollTop = askcupidMessages.scrollHeight;
+    }
+    
+    function hideTypingIndicator() {
+        const typingDiv = document.getElementById('typing-indicator');
+        if (typingDiv) {
+            typingDiv.remove();
+        }
+    }
+    
+    // CSRF token helper
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
